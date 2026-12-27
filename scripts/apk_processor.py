@@ -177,7 +177,7 @@ def list_input_apks(repo):
 
 def get_file_sha(repo, path):
     """File ka current SHA (ho to), warna None."""
-    status, data = gh_request("GET", f"/repos/{GH_OWNER}/{repo}/contents/{quote(path)}")
+    status, data = gh_request("GET", f"/repos/{GH_OWNER}/{repo}/contents/{path}")
     if status == 404:
         return None
     return data.get("sha")
@@ -191,7 +191,7 @@ def commit_file(repo, path, file_path, message):
     existing_sha = get_file_sha(repo, path)
     if existing_sha:
         payload["sha"] = existing_sha
-    status, resp = gh_request("PUT", f"/repos/{GH_OWNER}/{repo}/contents/{quote(path)}", data=payload)
+    status, resp = gh_request("PUT", f"/repos/{GH_OWNER}/{repo}/contents/{path}", data=payload)
     log(f"  Committed -> {repo}/{path} (HTTP {status})")
 
 
@@ -207,7 +207,7 @@ def already_processed(repo, input_name, input_sha):
     if get_file_sha(repo, out_path) is None:
         return False
     # sidecar hash check
-    status, data = gh_request("GET", f"/repos/{GH_OWNER}/{repo}/contents/{quote(out_sha_path)}")
+    status, data = gh_request("GET", f"/repos/{GH_OWNER}/{repo}/contents/{out_sha_path}")
     if status == 404:
         return False
     try:
