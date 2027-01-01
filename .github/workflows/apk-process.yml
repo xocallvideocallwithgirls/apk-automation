@@ -40,3 +40,11 @@ jobs:
           REPOS: 'v1,v2,v3,v4,v5'
           FORCE: ${{ github.event_name == 'schedule' || inputs.force }}
         run: python3 scripts/apk_processor.py
+
+      - name: Processed APKs artifact me upload karo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: processed-apks
+          path: run-output/**/*.apk
+          if-no-files-found: warn
