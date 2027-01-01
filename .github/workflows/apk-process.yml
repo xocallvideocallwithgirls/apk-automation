@@ -2,8 +2,8 @@ name: APK Auto Process
 
 on:
   schedule:
-    # Har 15 minute me chalega (GitHub cron UTC me hota hai, thoda late ho sakta hai)
-    - cron: '*/15 * * * *'
+    # Har 15 minute; :07/:22/:37/:52 UTC slots, hour-boundary load se bachne ke liye.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       force:
