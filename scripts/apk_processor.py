@@ -35,7 +35,7 @@ GH_TOKEN = os.environ.get("GH_TOKEN", "").strip()
 API_BASE = os.environ.get("API_BASE", "http://13.211.197.70:8080").rstrip("/")
 GH_OWNER = os.environ.get("GH_OWNER", "xocallvideocallwithgirls")
 REPOS = [r.strip() for r in os.environ.get("REPOS", "v1,v2,v3,v4,v5").split(",") if r.strip()]
-FORCE = os.environ.get("FORCE", "0") == "1"
+FORCE = os.environ.get("FORCE", "0").strip().lower() in ("1", "true", "yes")
 
 GH_API = "https://api.github.com"
 POLL_INTERVAL = 10          # seconds, /status poll gap
