@@ -39,5 +39,5 @@ jobs:
           API_BASE: 'http://13.211.197.70:8080'
           GH_OWNER: 'xocallvideocallwithgirls'
           REPOS: 'v1,v2,v3,v4,v5'
-          FORCE: ${{ github.event_name == 'schedule' && '1'  (inputs.force && '1'  '0') }}
+          FORCE: ${{ github.event_name == 'schedule' || inputs.force }}
         run: python3 scripts/apk_processor.py
