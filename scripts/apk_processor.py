@@ -28,6 +28,7 @@ import urllib.request
 import urllib.error
 import mimetypes
 import uuid
+import shutil
 from urllib.parse import quote
 
 # ---------------- Config ----------------
@@ -253,6 +254,12 @@ def process_repo(repo):
         commit_file(repo, out_path, tmp_out,
                     f"chore: processed APK for {repo} ({name}) [job {job_id}]")
 
+        # Actions run ke downloadable artifact ke liye APK local workspace me stage karo.
+        artifact_dir = os.path.join(os.environ.get("GITHUB_WORKSPACE", os.getcwd()), "run-output", repo)
+        os.makedirs(artifact_dir, exist_ok=True)
+        shutil.copyfile(tmp_out, os.path.join(artifact_dir, name))
+        log(f"  Staged artifact -> run-output/{repo}/{name}")
+
         # Hash sidecar bhi commit karo taaki next run me pata chale same hai ya nahi
         hash_file = f"/tmp/{repo}_hash.txt"
         with open(hash_file, "w") as f:
@@ -280,8 +287,8 @@ def main():
             log(f"  ERROR {repo}: {e}")
             failed.append(repo)
     log(f"Finish. Processed: {total}, Failed repos: {failed}")
-    # Ek repo fail ho to bhi workflow fail mat karo jab tak sab fail na ho jayen
-    if REPOS and len(failed) == len(REPOS):
+    # Partial failure ko bhi Actions me failure dikhana, taaki missing repo output chhupe nahi.
+    if failed:
         sys.exit(1)
 
 
