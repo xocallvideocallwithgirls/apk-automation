@@ -196,6 +196,22 @@ def commit_file(repo, path, file_path, message):
     log(f"  Committed -> {repo}/{path} (HTTP {status})")
 
 
+def stage_output(repo, input_name, source_file=None):
+    """Stage this repo's output APK for the current Actions run artifact."""
+    artifact_dir = os.path.join(os.environ.get("GITHUB_WORKSPACE", os.getcwd()), "run-output", repo)
+    os.makedirs(artifact_dir, exist_ok=True)
+    dest = os.path.join(artifact_dir, input_name)
+    if source_file:
+        shutil.copyfile(source_file, dest)
+    else:
+        status, data = gh_request("GET", f"/repos/{GH_OWNER}/{repo}/contents/output/{input_name}")
+        if status == 404 or not data.get("download_url"):
+            return False
+        download_to_file(data["download_url"], dest)
+    log(f"  Staged artifact -> run-output/{repo}/{input_name}")
+    return True
+
+
 def already_processed(repo, input_name, input_sha):
     """
     Output me same naam ki file pehle se hai aur uska content
@@ -242,6 +258,7 @@ def process_repo(repo):
         # Pehle se processed hai?
         if not FORCE and already_processed(repo, name, in_hash):
             log("  Pehle se processed hai (same hash), skip.")
+            stage_output(repo, name)
             continue
 
         # API pe bhejo
@@ -255,10 +272,7 @@ def process_repo(repo):
                     f"chore: processed APK for {repo} ({name}) [job {job_id}]")
 
         # Actions run ke downloadable artifact ke liye APK local workspace me stage karo.
-        artifact_dir = os.path.join(os.environ.get("GITHUB_WORKSPACE", os.getcwd()), "run-output", repo)
-        os.makedirs(artifact_dir, exist_ok=True)
-        shutil.copyfile(tmp_out, os.path.join(artifact_dir, name))
-        log(f"  Staged artifact -> run-output/{repo}/{name}")
+        stage_output(repo, name, tmp_out)
 
         # Hash sidecar bhi commit karo taaki next run me pata chale same hai ya nahi
         hash_file = f"/tmp/{repo}_hash.txt"
