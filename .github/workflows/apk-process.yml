@@ -3,7 +3,7 @@ name: APK Auto Process
 on:
   schedule:
     # Har 15 minute me chalega (GitHub cron UTC me hota hai, thoda late ho sakta hai)
-    - cron: '7,22,37,52 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -34,7 +34,6 @@ jobs:
 
       - name: APKs process karo (v1-v5)
         env:
-          # Settings > Secrets and variables > Actions me GH_TOKEN naam se ye secret add karo
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           API_BASE: 'http://13.211.197.70:8080'
           GH_OWNER: 'xocallvideocallwithgirls'
